@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card mb-4">
+  <div class="card-body">
+    <h2>{{ event.title }}</h2>
+    <p><b>Тип:</b> {{ event.get_event_type_display }}</p>
+    <p><b>Описание:</b> {{ event.description }}</p>
+    <p><b>Место:</b> {{ event.place }}</p>
+    <p><b>Дата:</b> {{ event.date|date:"d.m.Y H:i" }}</p>
+    <p><b>Автор:</b> {{ event.author.username }}</p>
+    <p><b>Средняя оценка:</b> {{ event.average_rating|default:"Нет оценок" }}</p>
+  </div>
+</div>
+
+{% if user.is_authenticated %}
+  <div class="row g-3 mb-4">
+    <div class="col-md-6">
+      <div class="card">
+        <div class="card-body">
+          <h5>Оставить комментарий</h5>
+          <form method="post" action="{% url 'add_comment' event.pk %}">
+            {% csrf_token %}
+            {{ comment_form.as_p }}
+            <button class="btn btn-primary btn-sm" type="submit">Отправить</button>
+          </form>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="card">
+        <div class="card-body">
+          <h5>Поставить оценку (1-5)</h5>
+          {% if user_rating %}<p>Ваша текущая оценка: {{ user_rating.value }}</p>{% endif %}
+          <form method="post" action="{% url 'rate_event' event.pk %}">
+            {% csrf_token %}
+            {{ rating_form.as_p }}
+            <button class="btn btn-success btn-sm" type="submit">Сохранить</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+{% else %}
+  <p><a href="{% url 'login' %}">Войдите</a>, чтобы комментировать и оценивать.</p>
+{% endif %}
+
+<h4>Комментарии</h4>
+{% for comment in event.comments.all %}
+  <div class="border rounded p-2 mb-2 bg-white">
+    <b>{{ comment.author.username }}</b>
+    <small class="text-muted">{{ comment.created_at|date:"d.m.Y H:i" }}</small>
+    <div>{{ comment.text }}</div>
+  </div>
+{% empty %}
+  <p>Комментариев пока нет.</p>
+{% endfor %}
+{% endblock %}
+

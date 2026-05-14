@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1 class="mb-3">Все мероприятия</h1>
+
+{% if events %}
+  <div class="row g-3">
+    {% for event in events %}
+      <div class="col-md-6">
+        <div class="card h-100">
+          <div class="card-body">
+            <h5 class="card-title">{{ event.title }}</h5>
+            <p class="card-text mb-1"><b>Тип:</b> {{ event.get_event_type_display }}</p>
+            <p class="card-text mb-1"><b>Место:</b> {{ event.place }}</p>
+            <p class="card-text mb-1"><b>Дата:</b> {{ event.date|date:"d.m.Y H:i" }}</p>
+            <p class="card-text"><b>Автор:</b> {{ event.author.username }}</p>
+            <a href="{% url 'event_detail' event.pk %}" class="btn btn-primary btn-sm">Подробнее</a>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <p>Пока нет мероприятий.</p>
+{% endif %}
+{% endblock %}
+

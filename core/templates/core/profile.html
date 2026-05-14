@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+  <div class="card-body">
+    <h2>Личный кабинет</h2>
+    <p><b>Логин:</b> {{ user.username }}</p>
+    <p><b>Email:</b> {{ user.email|default:"не указан" }}</p>
+
+    {% if user.profile.avatar %}
+      <img src="{{ user.profile.avatar.url }}" alt="Аватар" class="img-thumbnail mb-3" style="max-width: 180px;">
+    {% else %}
+      <p>Аватар пока не загружен.</p>
+    {% endif %}
+
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button class="btn btn-primary btn-sm" type="submit">Сохранить аватар</button>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
